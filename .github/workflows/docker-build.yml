@@ -1,0 +1,29 @@
+name: BloodLink Docker Build
+
+on:
+  push:
+    branches:
+      - devops/ci
+
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - donor-service
+          - inventory-service
+          - request-service
+          - matching-service
+          - notification-service
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -f Dockerfile.service \
+            --build-arg SERVICE=${{ matrix.service }} \
+            -t bloodlink/${{ matrix.service }}:${{ github.sha }} .
