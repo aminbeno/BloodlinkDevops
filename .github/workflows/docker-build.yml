@@ -26,4 +26,8 @@ jobs:
         run: |
           docker build -f Dockerfile.service \
             --build-arg SERVICE=${{ matrix.service }} \
-            -t bloodlink/${{ matrix.service }}:${{ github.sha }} .
+            -t ghcr.io/aminbeno/bloodlink-${{ matrix.service }}:${{ github.sha }} .
+
+      - name: Publish Docker image
+        run: |
+          docker push ghcr.io/aminbeno/bloodlink-${{ matrix.service }}:${{ github.sha }}
