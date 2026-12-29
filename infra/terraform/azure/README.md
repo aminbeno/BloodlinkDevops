@@ -10,7 +10,9 @@ terraform -chdir=infra/terraform/azure validate
 terraform -chdir=infra/terraform/azure plan
 ~~~
 
-Le plan nécessite un accès à un abonnement Azure actif. La configuration décrit aussi une démonstration du frontend dans Azure Container Apps. Elle utilise une image web publiée par GitHub Actions et prévoit de revenir à zéro réplique sans trafic. Le registre doit permettre le téléchargement de cette image par Azure.
+Le plan nécessite un accès à un abonnement Azure actif. La démonstration du frontend utilise Azure Container Apps en France Central, région autorisée par l'abonnement étudiant. Le groupe de ressources reste en West Europe. L'image web est publiée par GitHub Actions et la configuration prévoit de revenir à zéro réplique sans trafic.
+
+Après déploiement, `terraform -chdir=infra/terraform/azure output -raw web_url` affiche l'URL de BloodLink.
 
 Azure Container Apps ne valide pas le déploiement AKS demandé par le sujet. Les quotas AKS de l'abonnement doivent être résolus séparément. Vérifier le coût estimé avant tout `apply`. Les ressources réseau et les autres services peuvent entraîner des frais.
 

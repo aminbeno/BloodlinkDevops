@@ -1,6 +1,6 @@
 resource "azurerm_container_app_environment" "demo" {
   name                = "cae-bloodlink-dev"
-  location            = azurerm_resource_group.bloodlink.location
+  location            = var.container_app_location
   resource_group_name = azurerm_resource_group.bloodlink.name
 
   tags = {
@@ -47,6 +47,12 @@ variable "web_image" {
   description = "Public BloodLink web image for the Azure demonstration."
   type        = string
   default     = "ghcr.io/aminbeno/bloodlink-web:devops-ci"
+}
+
+variable "container_app_location" {
+  description = "Azure region permitted for Container Apps by the student subscription."
+  type        = string
+  default     = "francecentral"
 }
 
 output "web_url" {
