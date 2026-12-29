@@ -18,6 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         service:
+          - web
           - api-gateway
           - donor-service
           - inventory-service
@@ -38,10 +39,17 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -f Dockerfile.service \
-            --build-arg SERVICE=${{ matrix.service }} \
-            -t ghcr.io/aminbeno/bloodlink-${{ matrix.service }}:${{ github.sha }} .
+          if [ "${{ matrix.service }}" = "web" ]; then
+            docker build -f Dockerfile.web \
+              -t ghcr.io/aminbeno/bloodlink-web:${{ github.sha }} \
+              -t ghcr.io/aminbeno/bloodlink-web:devops-ci .
+          else
+            docker build -f Dockerfile.service \
+              --build-arg SERVICE=${{ matrix.service }} \
+              -t ghcr.io/aminbeno/bloodlink-${{ matrix.service }}:${{ github.sha }} .
+          fi
 
       - name: Publish Docker image
         run: |
           docker push ghcr.io/aminbeno/bloodlink-${{ matrix.service }}:${{ github.sha }}
+          if [ "${{ matrix.service }}" = "web" ]; then docker push ghcr.io/aminbeno/bloodlink-web:devops-ci; fi

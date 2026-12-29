@@ -5,3 +5,6 @@
 legacy
 docs
 .git
+**/.terraform
+**/*.tfstate*
+**/*.tfplan
