@@ -16,7 +16,7 @@ kubectl -n "$namespace" rollout status "deployment/$deployment" --timeout=180s
 
 smoke_test() {
   kubectl -n "$namespace" exec "deployment/$deployment" -- node -e '
-    fetch("http://bloodlink-api-gateway:3000/health")
+    fetch("http://127.0.0.1:3000/health")
       .then(async r => { if (!r.ok) throw Error(`HTTP ${r.status}`); console.log(await r.text()); })
       .catch(e => { console.error(e.message); process.exit(1); });'
 }
