@@ -1,0 +1,50 @@
+name: BloodLink Kubernetes and CD demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      production_demo:
+        description: 'Valider la production de démonstration et tester le rollback'
+        type: boolean
+        default: false
+  push:
+    branches: [devops/kubernetes-cd-demo]
+    paths:
+      - 'infra/kubernetes/**'
+      - '.github/workflows/kubernetes-cd-demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create temporary Kubernetes cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: bloodlink-ci
+      - name: Build gateway image and load it into the cluster
+        run: |
+          docker build -f Dockerfile.service --build-arg SERVICE=api-gateway -t bloodlink-api-gateway:demo-v1 .
+          kind load docker-image bloodlink-api-gateway:demo-v1 --name bloodlink-ci
+      - name: Deploy staging and verify HTTP health
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p demo-results
+          bash infra/kubernetes/demo/run-demo.sh staging | tee demo-results/staging.txt
+      - name: Validate production demo and measure rollback
+        if: (github.event_name == 'workflow_dispatch' && inputs.production_demo) || github.ref == 'refs/heads/devops/kubernetes-cd-demo'
+        shell: bash
+        run: |
+          set -o pipefail
+          bash infra/kubernetes/demo/run-demo.sh production | tee demo-results/production-rollback.txt
+      - name: Archive demonstration results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kubernetes-cd-demo
+          path: demo-results/
+          if-no-files-found: warn

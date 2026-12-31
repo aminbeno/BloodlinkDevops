@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bloodlink-api-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bloodlink-api-gateway
+  template:
+    metadata:
+      labels:
+        app: bloodlink-api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: bloodlink-api-gateway:demo-v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: BLOODLINK_RELEASE
+              value: demo-v1
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bloodlink-api-gateway
+spec:
+  selector:
+    app: bloodlink-api-gateway
+  ports:
+    - port: 3000
+      targetPort: 3000
+  type: ClusterIP
